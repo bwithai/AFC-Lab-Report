@@ -372,15 +372,21 @@
       <div>
         <h1 class="text-sm sm:text-base font-bold text-clinic-teal flex items-center gap-2">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-clinic-green"></span>
-          Aafiyat Family Clinic — Lab Report Builder
+          Lab Report Builder
         </h1>
-        <p class="text-xs text-slate-500">Click any field on the report to edit. Choose a preset panel or add rows below.</p>
+        <p class="text-xs text-slate-500">Choose a test, then click any field to edit.</p>
       </div>
       <div class="flex flex-wrap sm:flex-nowrap sm:shrink-0 items-center gap-2">
         <label class="flex items-center gap-1.5 px-2 py-1.5 text-xs font-semibold text-clinic-teal cursor-pointer" title="Lighter design that uses less ink">
           <input type="checkbox" id="inkSaver" class="w-4 h-4 cursor-pointer" style="accent-color: #0F3D5E" checked />
           Ink saver
         </label>
+        <button
+          onclick="newPatient()"
+          class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer whitespace-nowrap"
+        >
+          New Patient
+        </button>
         <button
           onclick="addRow()"
           class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal text-clinic-teal hover:bg-clinic-teal hover:text-white transition flex items-center gap-1.5 cursor-pointer"
@@ -402,23 +408,25 @@
     <!-- Preset Buttons -->
     <div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-100">
       <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">Presets:</span>
-      <button onclick="loadPreset('cbc')" data-preset="cbc" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-clinic-teal text-white transition cursor-pointer">
+      <button onclick="choosePreset('cbc')" data-preset="cbc" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-clinic-teal text-white transition cursor-pointer">
         CBC (Complete Blood Count)
       </button>
-      <button onclick="loadPreset('sugar')" data-preset="sugar" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+      <button onclick="choosePreset('sugar')" data-preset="sugar" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
         Blood Sugar / HbA1c
       </button>
-      <button onclick="loadPreset('lipid')" data-preset="lipid" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+      <button onclick="choosePreset('lipid')" data-preset="lipid" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
         Lipid Profile
       </button>
-      <button onclick="loadPreset('urine')" data-preset="urine" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+      <button onclick="choosePreset('urine')" data-preset="urine" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
         Urine R/E
       </button>
-      <button onclick="loadPreset('blank')" data-preset="blank" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+      <button onclick="choosePreset('blank')" data-preset="blank" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
         Blank Report
       </button>
     </div>
   </div>
+
+  <p id="flagHint" class="no-print max-w-[210mm] mx-auto mb-3 px-1 text-xs font-medium text-slate-600" role="status"></p>
 
   <!-- Printable A4 Report Sheet -->
   <div class="a4-page rounded-sm">
@@ -467,25 +475,25 @@
         <div class="grid grid-cols-1 sm:grid-cols-12 divide-y sm:divide-y-0 sm:divide-x divide-clinic-teal/40 border-b border-clinic-teal/40">
           <div class="sm:col-span-4 px-2.5 py-1.5 flex items-center gap-1.5">
             <span class="font-bold text-clinic-teal whitespace-nowrap">Patient Name:</span>
-            <input type="text" class="report-input font-semibold text-gray-900" id="patientName" value="Muhammad Ahmed" placeholder="Enter patient name" />
+            <input type="text" class="report-input font-semibold text-gray-900" id="patientName" value="" placeholder="Enter patient name" />
           </div>
           <div class="sm:col-span-4 px-2.5 py-1.5 flex items-center gap-1.5">
             <span class="font-bold text-clinic-teal whitespace-nowrap">Age / Sex:</span>
-            <input type="text" class="report-input font-medium text-gray-900" value="32 Y / Male" placeholder="e.g. 30 Y / M" />
+            <input type="text" class="report-input font-medium text-gray-900" id="ageSex" value="" placeholder="e.g. 30 Y / M" />
           </div>
           <div class="sm:col-span-4 px-2.5 py-1.5 flex items-center gap-1.5">
             <span class="font-bold text-clinic-teal whitespace-nowrap">Contact No.:</span>
-            <input type="text" class="report-input font-medium text-gray-900" value="0300-0000000" placeholder="03XX-XXXXXXX" />
+            <input type="text" class="report-input font-medium text-gray-900" id="contactNo" value="" placeholder="03XX-XXXXXXX" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-12 divide-y sm:divide-y-0 sm:divide-x divide-clinic-teal/40 bg-slate-50/50">
           <div class="sm:col-span-4 px-2.5 py-1.5 flex items-center gap-1.5">
             <span class="font-bold text-clinic-teal whitespace-nowrap">Referred By:</span>
-            <input type="text" class="report-input font-medium text-gray-900" value="" placeholder="Doctor / Self" />
+            <input type="text" class="report-input font-medium text-gray-900" id="referredBy" value="" placeholder="Doctor / Self" />
           </div>
           <div class="sm:col-span-4 px-2.5 py-1.5 flex items-center gap-1.5">
             <span class="font-bold text-clinic-teal whitespace-nowrap">Lab / Ref No.:</span>
-            <input type="text" class="report-input font-semibold text-gray-900" id="labRef" value="AFC-2026-0412" placeholder="Ref No." />
+            <input type="text" class="report-input font-semibold text-gray-900" id="labRef" value="" placeholder="e.g. AFC-2026-0001" />
           </div>
           <div class="sm:col-span-4 px-2.5 py-1.5 flex items-center gap-1.5">
             <span class="font-bold text-clinic-teal whitespace-nowrap">Report Date:</span>
@@ -505,7 +513,10 @@
             value="Complete Blood Count (CBC)"
           />
         </div>
-        <span class="text-[10px] text-slate-500 font-medium">Sample: Whole Blood (EDTA)</span>
+        <label class="flex items-center gap-1 text-[10px] text-slate-500 font-medium whitespace-nowrap">
+          Sample:
+          <input type="text" id="sampleType" class="report-input" style="width: auto; min-width: 70px; field-sizing: content" placeholder="Sample type" />
+        </label>
       </div>
 
       <!-- Interactive Results Table -->
@@ -535,6 +546,7 @@
             Clinical Notes / Comments:
           </label>
           <textarea
+            id="clinicalNotes"
             rows="2"
             class="report-input text-[11px] text-gray-800 resize-none leading-snug"
             placeholder="Enter interpretation, specimen quality, or clinical comments here..."
@@ -614,59 +626,64 @@
     const PRESETS = {
       cbc: {
         title: 'Complete Blood Count (CBC)',
+        sample: 'Whole Blood (EDTA)',
         rows: [
-          { test: 'Hemoglobin (Hb)', result: '14.2', unit: 'g/dL', range: '13.0 – 17.0', flag: 'Normal' },
-          { test: 'Total Leukocyte Count (TLC / WBC)', result: '7,800', unit: '/µL', range: '4,000 – 11,000', flag: 'Normal' },
-          { test: 'RBC Count', result: '4.9', unit: 'x10⁶/µL', range: '4.5 – 5.9', flag: 'Normal' },
-          { test: 'Hematocrit (PCV)', result: '43.1', unit: '%', range: '40.0 – 50.0', flag: 'Normal' },
-          { test: 'MCV', result: '87.9', unit: 'fL', range: '80.0 – 100.0', flag: 'Normal' },
-          { test: 'MCH', result: '29.0', unit: 'pg', range: '27.0 – 33.0', flag: 'Normal' },
-          { test: 'Platelet Count', result: '245,000', unit: '/µL', range: '150,000 – 450,000', flag: 'Normal' },
-          { test: 'Neutrophils', result: '62', unit: '%', range: '40 – 75', flag: 'Normal' },
-          { test: 'Lymphocytes', result: '30', unit: '%', range: '20 – 45', flag: 'Normal' },
-          { test: 'Monocytes', result: '05', unit: '%', range: '2 – 10', flag: 'Normal' },
-          { test: 'Eosinophils', result: '03', unit: '%', range: '1 – 6', flag: 'Normal' },
+          { test: 'Hemoglobin (Hb)', result: '', unit: 'g/dL', range: '13.0 – 17.0 (M)', rangeF: '12.0 – 16.0 (F)', flag: '' },
+          { test: 'Total Leukocyte Count (TLC / WBC)', result: '', unit: '/µL', range: '4,000 – 11,000', flag: '' },
+          { test: 'RBC Count', result: '', unit: 'x10⁶/µL', range: '4.5 – 5.9 (M)', rangeF: '4.0 – 5.2 (F)', flag: '' },
+          { test: 'Hematocrit (PCV)', result: '', unit: '%', range: '40.0 – 50.0 (M)', rangeF: '36.0 – 46.0 (F)', flag: '' },
+          { test: 'MCV', result: '', unit: 'fL', range: '80.0 – 100.0', flag: '' },
+          { test: 'MCH', result: '', unit: 'pg', range: '27.0 – 33.0', flag: '' },
+          { test: 'Platelet Count', result: '', unit: '/µL', range: '150,000 – 450,000', flag: '' },
+          { test: 'Neutrophils', result: '', unit: '%', range: '40 – 75', flag: '' },
+          { test: 'Lymphocytes', result: '', unit: '%', range: '20 – 45', flag: '' },
+          { test: 'Monocytes', result: '', unit: '%', range: '2 – 10', flag: '' },
+          { test: 'Eosinophils', result: '', unit: '%', range: '1 – 6', flag: '' },
         ],
       },
       sugar: {
         title: 'Blood Sugar & HbA1c Profile',
+        sample: 'Blood (Fluoride / EDTA)',
         rows: [
-          { test: 'Fasting Blood Sugar (FBS)', result: '104', unit: 'mg/dL', range: '70 – 99', flag: 'High' },
-          { test: 'Random Blood Sugar (RBS)', result: '148', unit: 'mg/dL', range: '70 – 140', flag: 'High' },
-          { test: 'Post-Prandial (2 hrs after meal)', result: '162', unit: 'mg/dL', range: '< 140', flag: 'High' },
-          { test: 'HbA1c (Glycated Hemoglobin)', result: '6.1', unit: '%', range: '4.0 – 5.6 (Normal)', flag: 'High' },
-          { test: 'Estimated Average Glucose (eAG)', result: '128', unit: 'mg/dL', range: '70 – 114', flag: 'High' },
+          { test: 'Fasting Blood Sugar (FBS)', result: '', unit: 'mg/dL', range: '70 – 99', flag: '' },
+          { test: 'Random Blood Sugar (RBS)', result: '', unit: 'mg/dL', range: '70 – 140', flag: '' },
+          { test: 'Post-Prandial (2 hrs after meal)', result: '', unit: 'mg/dL', range: '< 140', flag: '' },
+          { test: 'HbA1c (Glycated Hemoglobin)', result: '', unit: '%', range: '4.0 – 5.6 (Normal)', flag: '' },
+          { test: 'Estimated Average Glucose (eAG)', result: '', unit: 'mg/dL', range: '70 – 114', flag: '' },
         ],
       },
       lipid: {
         title: 'Lipid Profile (Fasting)',
+        sample: 'Serum (Fasting)',
         rows: [
-          { test: 'Total Cholesterol', result: '192', unit: 'mg/dL', range: '< 200 (Desirable)', flag: 'Normal' },
-          { test: 'Triglycerides', result: '165', unit: 'mg/dL', range: '< 150', flag: 'High' },
-          { test: 'HDL Cholesterol (Good)', result: '44', unit: 'mg/dL', range: '> 40 (M) / > 50 (F)', flag: 'Normal' },
-          { test: 'LDL Cholesterol (Bad)', result: '115', unit: 'mg/dL', range: '< 100 (Optimal)', flag: 'High' },
-          { test: 'VLDL Cholesterol', result: '33', unit: 'mg/dL', range: '5 – 30', flag: 'High' },
-          { test: 'Total Chol / HDL Ratio', result: '4.4', unit: 'Ratio', range: '< 5.0', flag: 'Normal' },
+          { test: 'Total Cholesterol', result: '', unit: 'mg/dL', range: '< 200 (Desirable)', flag: '' },
+          { test: 'Triglycerides', result: '', unit: 'mg/dL', range: '< 150', flag: '' },
+          { test: 'HDL Cholesterol (Good)', result: '', unit: 'mg/dL', range: '> 40 (M) / > 50 (F)', flag: '' },
+          { test: 'LDL Cholesterol (Bad)', result: '', unit: 'mg/dL', range: '< 100 (Optimal)', flag: '' },
+          { test: 'VLDL Cholesterol', result: '', unit: 'mg/dL', range: '5 – 30', flag: '' },
+          { test: 'Total Chol / HDL Ratio', result: '', unit: 'Ratio', range: '< 5.0', flag: '' },
         ],
       },
       urine: {
         title: 'Urine Routine Examination (R/E)',
+        sample: 'Urine',
         rows: [
-          { test: 'Color', result: 'Pale Yellow', unit: '-', range: 'Pale Yellow', flag: 'Normal' },
-          { test: 'Appearance', result: 'Clear', unit: '-', range: 'Clear', flag: 'Normal' },
-          { test: 'Specific Gravity', result: '1.015', unit: '-', range: '1.005 – 1.030', flag: 'Normal' },
-          { test: 'pH', result: '6.0', unit: '-', range: '5.0 – 8.0', flag: 'Normal' },
-          { test: 'Protein (Albumin)', result: 'Negative', unit: '-', range: 'Negative', flag: 'Normal' },
-          { test: 'Glucose (Sugar)', result: 'Negative', unit: '-', range: 'Negative', flag: 'Normal' },
-          { test: 'Ketones', result: 'Negative', unit: '-', range: 'Negative', flag: 'Normal' },
-          { test: 'Pus Cells (WBC)', result: '2 – 4', unit: '/HPF', range: '0 – 5', flag: 'Normal' },
-          { test: 'RBCs', result: 'Nil', unit: '/HPF', range: '0 – 2', flag: 'Normal' },
-          { test: 'Epithelial Cells', result: '1 – 2', unit: '/HPF', range: 'Few', flag: 'Normal' },
-          { test: 'Crystals / Casts', result: 'Nil', unit: '-', range: 'Absent', flag: 'Normal' },
+          { test: 'Color', result: '', unit: '-', range: 'Pale Yellow', flag: '' },
+          { test: 'Appearance', result: '', unit: '-', range: 'Clear', flag: '' },
+          { test: 'Specific Gravity', result: '', unit: '-', range: '1.005 – 1.030', flag: '' },
+          { test: 'pH', result: '', unit: '-', range: '5.0 – 8.0', flag: '' },
+          { test: 'Protein (Albumin)', result: '', unit: '-', range: 'Negative', flag: '' },
+          { test: 'Glucose (Sugar)', result: '', unit: '-', range: 'Negative', flag: '' },
+          { test: 'Ketones', result: '', unit: '-', range: 'Negative', flag: '' },
+          { test: 'Pus Cells (WBC)', result: '', unit: '/HPF', range: '0 – 5', flag: '' },
+          { test: 'RBCs', result: '', unit: '/HPF', range: '0 – 2', flag: '' },
+          { test: 'Epithelial Cells', result: '', unit: '/HPF', range: 'Few', flag: '' },
+          { test: 'Crystals / Casts', result: '', unit: '-', range: 'Absent', flag: '' },
         ],
       },
       blank: {
         title: 'Diagnostic Test Report',
+        sample: '',
         rows: [
           { test: '', result: '', unit: '', range: '', flag: '' },
           { test: '', result: '', unit: '', range: '', flag: '' },
@@ -691,6 +708,10 @@
     function createRowElement(data = { test: '', result: '', unit: '', range: '', flag: '' }) {
       const tr = document.createElement('tr');
       tr.className = 'bg-white/75 hover:bg-slate-50/90 transition-colors';
+      if (data.rangeF) {
+        tr.dataset.rangeM = data.range;
+        tr.dataset.rangeF = data.rangeF;
+      }
 
       tr.innerHTML = `
         <td class="py-1.5 px-2 border border-slate-300">
@@ -706,7 +727,7 @@
           <input type="text" class="report-input text-center text-gray-700" value="${data.range}" placeholder="range" />
         </td>
         <td class="py-1.5 px-1.5 border border-slate-300 text-center">
-          <select onchange="updateFlagStyle(this)" class="report-input text-center text-[11px] cursor-pointer ${getFlagClass(data.flag)}">
+          <select onchange="setFlagByHand(this)" class="report-input text-center text-[11px] cursor-pointer ${getFlagClass(data.flag)}">
             <option value="" ${data.flag === '' ? 'selected' : ''}>—</option>
             <option value="Normal" ${data.flag === 'Normal' ? 'selected' : ''}>Normal</option>
             <option value="High" ${data.flag === 'High' ? 'selected' : ''}>High</option>
@@ -735,6 +756,147 @@
       selectEl.classList.add(getFlagClass(selectEl.value));
     }
 
+    // ---- Automatic flags ----
+    // Only for adults with age and sex entered, and only against a range that applies to
+    // them: "(M)" / "(F)" ranges are skipped for the other sex. A range typed by hand is
+    // trusted for any age. A flag chosen by hand is kept until that result changes.
+    function readPatient() {
+      const text = document.getElementById('ageSex').value.trim().toLowerCase();
+      const age = text.match(/^(\d+(?:\.\d+)?)\s*([a-z]*)/);
+      const sex = text.match(/(?:^|[^a-z])(male|female|m|f)$/);
+      const inYears = age && (age[2] === '' || /^y/.test(age[2]));
+      return {
+        ageKnown: Boolean(age),
+        adult: Boolean(inYears && Number(age[1]) >= 18),
+        sex: sex ? sex[1][0] : '',
+      };
+    }
+
+    function rangeForSex(range, sex) {
+      const parts = /\(m\)/i.test(range) && /\(f\)/i.test(range) ? range.split('/') : [range];
+      const match = parts.find((p) => {
+        if (/\(m\)/i.test(p)) return sex === 'm';
+        if (/\(f\)/i.test(p)) return sex === 'f';
+        return true;
+      });
+      return match ? match.replace(/\([^)]*\)/g, '').trim() : '';
+    }
+
+    function toSpan(text) {
+      const m = text.replace(/,/g, '').trim().match(/^(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?$/);
+      return m ? [Number(m[1]), Number(m[2] === undefined ? m[1] : m[2])] : null;
+    }
+
+    function calcFlag(result, range) {
+      const res = result.trim().toLowerCase();
+      const ref = range.trim().toLowerCase();
+      if (!res || !ref) return '';
+      if (res === ref && !toSpan(ref)) return 'Normal';
+      if (/^(negative|absent|nil)$/.test(ref)) {
+        if (/^(negative|absent|nil)$/.test(res)) return 'Normal';
+        return res === 'positive' ? 'Positive' : '';
+      }
+      const value = res === 'nil' ? [0, 0] : toSpan(res);
+      if (!value) return '';
+      const limit = ref.match(/^([<>])\s*([\d.,]+)$/);
+      if (limit) {
+        const n = Number(limit[2].replace(/,/g, ''));
+        if (limit[1] === '<') return value[1] < n ? 'Normal' : 'High';
+        return value[0] > n ? 'Normal' : 'Low';
+      }
+      const span = toSpan(ref);
+      if (!span) return '';
+      if (value[1] > span[1]) return 'High';
+      if (value[0] < span[0]) return 'Low';
+      return 'Normal';
+    }
+
+    // Show the men's or women's range to match the patient, unless it was typed by hand
+    function applySexRange(row) {
+      if (!row.dataset.rangeF || row.dataset.rangeEdited) return;
+      const input = row.querySelectorAll('input')[3];
+      const range = readPatient().sex === 'f' ? row.dataset.rangeF : row.dataset.rangeM;
+      if (input.value === range) return;
+      input.value = range;
+      delete row.dataset.flagByHand; // a flag chosen against the other range no longer applies
+    }
+
+    function autoFlagRow(row) {
+      const select = row.querySelector('select');
+      if (row.dataset.flagByHand) return;
+      const [, result, , range] = [...row.querySelectorAll('input')].map((i) => i.value);
+      const patient = readPatient();
+      const allowed = patient.sex && (patient.adult || (patient.ageKnown && row.dataset.rangeEdited));
+      select.value = allowed ? calcFlag(result, rangeForSex(range, patient.sex)) : '';
+      updateFlagStyle(select);
+    }
+
+    function setFlagByHand(select) {
+      select.closest('tr').dataset.flagByHand = '1';
+      updateFlagStyle(select);
+    }
+
+    function updateFlagHint() {
+      const p = readPatient();
+      let text = 'Automatic flags are on. Check each one, and set any that stay "—" yourself.';
+      if (!p.ageKnown || !p.sex) {
+        text = 'Enter Age / Sex like "30 Y / M" or "30 Y / F" to turn on automatic flags.';
+      } else if (!p.adult) {
+        text = 'Under 18: automatic flags are off because these are adult ranges. Type the child\'s range, or set flags yourself.';
+      }
+      document.getElementById('flagHint').textContent = text;
+    }
+
+    let tableEdited = false;
+    tableBody.addEventListener('input', (e) => {
+      tableEdited = true;
+      if (e.target.tagName !== 'INPUT') return;
+      const row = e.target.closest('tr');
+      const column = [...row.querySelectorAll('input')].indexOf(e.target);
+      if (column === 3) row.dataset.rangeEdited = '1';
+      if (column === 1 || column === 3) {
+        delete row.dataset.flagByHand;
+        autoFlagRow(row);
+      }
+    });
+    document.getElementById('ageSex').addEventListener('input', () => {
+      [...tableBody.rows].forEach((row) => {
+        applySexRange(row);
+        autoFlagRow(row);
+      });
+      updateFlagHint();
+    });
+    updateFlagHint();
+
+    // ---- Starting again ----
+    let currentPreset = 'cbc';
+    const notesBox = document.getElementById('clinicalNotes');
+    const defaultNotes = notesBox.value;
+
+    function setToday() {
+      const now = new Date();
+      const two = (n) => String(n).padStart(2, '0');
+      document.getElementById('reportDate').value =
+        `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+    }
+
+    function choosePreset(key) {
+      if (tableEdited && !confirm('This will clear the results you have typed. Continue?')) return;
+      loadPreset(key);
+    }
+
+    function newPatient() {
+      if (!confirm('Clear this report and start a new patient?')) return;
+      ['patientName', 'ageSex', 'contactNo', 'referredBy', 'labRef'].forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+      notesBox.value = defaultNotes;
+      setToday();
+      loadPreset(currentPreset);
+      updateFlagHint();
+      document.getElementById('patientName').focus();
+    }
+
     function addRow() {
       tableBody.appendChild(createRowElement());
     }
@@ -748,10 +910,13 @@
       const preset = PRESETS[key];
       if (!preset) return;
 
+      currentPreset = key;
+      tableEdited = false;
       panelTitleInput.value = preset.title;
+      document.getElementById('sampleType').value = preset.sample;
       tableBody.innerHTML = '';
       preset.rows.forEach((row) => {
-        tableBody.appendChild(createRowElement(row));
+        applySexRange(tableBody.appendChild(createRowElement(row)));
       });
 
       // Update active button state
@@ -791,8 +956,7 @@
 
     // Initialize default date and CBC preset on load
     window.addEventListener('DOMContentLoaded', () => {
-      const today = new Date().toISOString().split('T')[0];
-      document.getElementById('reportDate').value = today;
+      setToday();
       loadPreset('cbc');
     });
   </script>
