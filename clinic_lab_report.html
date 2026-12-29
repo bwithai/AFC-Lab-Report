@@ -548,6 +548,12 @@
       <button onclick="choosePreset('hepatitis')" data-preset="hepatitis" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
         Hepatitis B &amp; C
       </button>
+      <button onclick="choosePreset('hpStool')" data-preset="hpStool" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+        H. pylori (Stool)
+      </button>
+      <button onclick="choosePreset('hpBlood')" data-preset="hpBlood" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+        H. pylori (Blood)
+      </button>
       <button onclick="choosePreset('blank')" data-preset="blank" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
         Blank Report
       </button>
@@ -606,7 +612,20 @@
     <button onclick="togglePositive('Anti-HCV (Hepatitis C)')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">Hepatitis C positive</button>
   </div>
 
-  <!-- Staff choose whether the follow-up note goes on a negative malaria / dengue / typhoid report, or a positive hepatitis report -->
+  <!-- Quick H. pylori results, shown only for the H. pylori tests -->
+  <div id="hpStoolQuick" class="no-print max-w-[210mm] mx-auto mb-3 px-1 flex-wrap items-center gap-2" style="display: none">
+    <span class="text-xs font-semibold text-slate-700">H. pylori stool result:</span>
+    <button onclick="setResult(null, () => 'Negative')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">Negative</button>
+    <button onclick="setResult(null, () => 'Positive')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">Positive</button>
+  </div>
+
+  <div id="hpBloodQuick" class="no-print max-w-[210mm] mx-auto mb-3 px-1 flex-wrap items-center gap-2" style="display: none">
+    <span class="text-xs font-semibold text-slate-700">H. pylori blood result:</span>
+    <button onclick="setResult(null, () => 'Negative')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">Negative</button>
+    <button onclick="setResult(null, () => 'Positive')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">Positive</button>
+  </div>
+
+  <!-- Staff choose whether the follow-up note goes on the report (see wantedNote below) -->
   <div id="repeatNoteOption" class="no-print max-w-[210mm] mx-auto mb-3 px-1" style="display: none">
     <label class="inline-flex items-center gap-2 text-xs font-semibold text-clinic-teal cursor-pointer">
       <input type="checkbox" id="repeatNote" class="w-4 h-4 cursor-pointer" style="accent-color: #0F3D5E" checked />
@@ -902,6 +921,16 @@
           { test: 'Anti-HCV (Hepatitis C)', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true },
         ],
       },
+      hpStool: {
+        title: 'H. pylori Stool Antigen Test',
+        sample: 'Stool',
+        rows: [{ test: 'H. pylori Antigen (Stool)', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true }],
+      },
+      hpBlood: {
+        title: 'H. pylori Blood Antibody Test',
+        sample: 'Serum',
+        rows: [{ test: 'H. pylori Antibody (Blood)', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true }],
+      },
       blank: {
         title: 'Diagnostic Test Report',
         sample: '',
@@ -975,6 +1004,8 @@
       'Dengue IgG Antibody': [[ALL_AGES, 'Negative']],
       'HBsAg (Hepatitis B)': [[ALL_AGES, 'Negative']],
       'Anti-HCV (Hepatitis C)': [[ALL_AGES, 'Negative']],
+      'H. pylori Antigen (Stool)': [[ALL_AGES, 'Negative']],
+      'H. pylori Antibody (Blood)': [[ALL_AGES, 'Negative']],
       'Typhidot IgM': [[ALL_AGES, 'Negative']],
       'Typhidot IgG': [[ALL_AGES, 'Negative']],
       'Salmonella Typhi O (TO)': [[ALL_AGES, '< 1:160']],
@@ -1172,14 +1203,16 @@
       setResult(name, (current) => (current === 'positive' ? 'Negative' : 'Positive'));
     }
 
-    // Negative malaria, dengue and typhoid reports can carry a follow-up note, and so can
-    // positive hepatitis screening reports, if staff leave the box
+    // Negative malaria, dengue and typhoid reports can carry a follow-up note. So can
+    // positive hepatitis, negative H. pylori stool and positive H. pylori blood reports, if staff leave the box
     // ticked. The notes change only when the wanted note changes, so other notes, and deleting
     // it by hand, are respected.
     const MALARIA_NOTE = 'A single negative test does not exclude malaria. Repeat the test if fever continues.';
     const DENGUE_NOTE = 'An early dengue test can be negative. Repeat the test if symptoms continue.';
     const TYPHOID_NOTE = 'A negative result does not exclude typhoid. Blood culture is advised if fever continues.';
     const HEPATITIS_NOTE = 'This is a screening test. A positive result should be confirmed by further testing (e.g. PCR).';
+    const HP_STOOL_NOTE = 'Recent antibiotics or acid-reducing medicines can cause a false negative result.';
+    const HP_BLOOD_NOTE = 'A positive antibody test can mean a past infection. Confirm with a stool antigen or breath test.';
     const repeatNote = document.getElementById('repeatNote');
     let activeNote = '';
     function wantedNote() {
@@ -1202,6 +1235,8 @@
         return MALARIA_NOTE;
       }
       if (results['HBsAg (Hepatitis B)'] === 'positive' || results['Anti-HCV (Hepatitis C)'] === 'positive') return HEPATITIS_NOTE;
+      if (results['H. pylori Antigen (Stool)'] === 'negative') return HP_STOOL_NOTE;
+      if (results['H. pylori Antibody (Blood)'] === 'positive') return HP_BLOOD_NOTE;
       const dengue = Object.keys(results).filter((test) => test.startsWith('Dengue '));
       return dengue.length && dengue.every((test) => results[test] === 'negative') ? DENGUE_NOTE : '';
     }
@@ -1222,6 +1257,8 @@
         dengue: ['dengueQuick', toggleHint],
         typhidot: ['typhidotQuick', toggleHint],
         widal: ['widalQuick', 'Click the titre for O and for H. 1:160 or more is flagged High. If a test was not done, remove its row with ×.'],
+        hpStool: ['hpStoolQuick', 'Click the result above to fill the report. The flag is set for every age.'],
+        hpBlood: ['hpBloodQuick', 'Click the result above to fill the report. The flag is set for every age.'],
         hepatitis: ['hepatitisQuick', toggleHint.replace('All negative', 'Both negative')],
       };
       Object.entries(quickHints).forEach(([key, [id]]) => {
@@ -1230,7 +1267,7 @@
       const quick = quickHints[currentPreset];
       document.getElementById('repeatNoteOption').style.display = quick ? 'block' : 'none';
       document.getElementById('repeatNoteLabel').textContent =
-        `Print the follow-up note if ${currentPreset === 'hepatitis' ? 'a result is positive' : 'the result is negative'}`;
+        `Print the follow-up note if ${['hepatitis', 'hpBlood'].includes(currentPreset) ? 'a result is positive' : 'the result is negative'}`;
       if (quick) {
         document.getElementById('flagHint').textContent = quick[1];
         return;
