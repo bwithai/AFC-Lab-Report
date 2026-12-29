@@ -539,6 +539,15 @@
       <button onclick="choosePreset('dengue')" data-preset="dengue" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
         Dengue
       </button>
+      <button onclick="choosePreset('typhidot')" data-preset="typhidot" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+        Typhoid (Typhidot)
+      </button>
+      <button onclick="choosePreset('widal')" data-preset="widal" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+        Typhoid (Widal)
+      </button>
+      <button onclick="choosePreset('hepatitis')" data-preset="hepatitis" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+        Hepatitis B &amp; C
+      </button>
       <button onclick="choosePreset('blank')" data-preset="blank" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
         Blank Report
       </button>
@@ -557,17 +566,51 @@
   <!-- Quick dengue results, shown only for the Dengue test -->
   <div id="dengueQuick" class="no-print max-w-[210mm] mx-auto mb-3 px-1 flex-wrap items-center gap-2" style="display: none">
     <span class="text-xs font-semibold text-slate-700">Dengue result:</span>
-    <button onclick="setDengueNegative()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">All negative</button>
-    <button onclick="toggleDengue('Dengue NS1 Antigen')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">NS1 positive</button>
-    <button onclick="toggleDengue('Dengue IgM Antibody')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">IgM positive</button>
-    <button onclick="toggleDengue('Dengue IgG Antibody')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">IgG positive</button>
+    <button onclick="setAllNegative()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">All negative</button>
+    <button onclick="togglePositive('Dengue NS1 Antigen')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">NS1 positive</button>
+    <button onclick="togglePositive('Dengue IgM Antibody')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">IgM positive</button>
+    <button onclick="togglePositive('Dengue IgG Antibody')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">IgG positive</button>
   </div>
 
-  <!-- Staff choose whether the repeat-test note goes on a negative malaria / dengue report -->
+  <!-- Quick typhoid results, shown only for the Typhidot / Widal tests -->
+  <div id="typhidotQuick" class="no-print max-w-[210mm] mx-auto mb-3 px-1 flex-wrap items-center gap-2" style="display: none">
+    <span class="text-xs font-semibold text-slate-700">Typhidot result:</span>
+    <button onclick="setAllNegative()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">All negative</button>
+    <button onclick="togglePositive('Typhidot IgM')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">IgM positive</button>
+    <button onclick="togglePositive('Typhidot IgG')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">IgG positive</button>
+  </div>
+
+  <div id="widalQuick" class="no-print max-w-[210mm] mx-auto mb-3 px-1 flex-wrap items-center gap-2" style="display: none">
+    <span class="text-xs font-semibold text-slate-700" style="width: 92px">Widal O (TO):</span>
+    <button onclick="setResult('Salmonella Typhi O (TO)', () => 'Negative')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">Negative</button>
+    <button onclick="setResult('Salmonella Typhi O (TO)', () => '1:20')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">1:20</button>
+    <button onclick="setResult('Salmonella Typhi O (TO)', () => '1:40')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">1:40</button>
+    <button onclick="setResult('Salmonella Typhi O (TO)', () => '1:80')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">1:80</button>
+    <button onclick="setResult('Salmonella Typhi O (TO)', () => '1:160')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">1:160</button>
+    <button onclick="setResult('Salmonella Typhi O (TO)', () => '1:320')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">1:320</button>
+    <span style="flex-basis: 100%"></span>
+    <span class="text-xs font-semibold text-slate-700" style="width: 92px">Widal H (TH):</span>
+    <button onclick="setResult('Salmonella Typhi H (TH)', () => 'Negative')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">Negative</button>
+    <button onclick="setResult('Salmonella Typhi H (TH)', () => '1:20')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">1:20</button>
+    <button onclick="setResult('Salmonella Typhi H (TH)', () => '1:40')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">1:40</button>
+    <button onclick="setResult('Salmonella Typhi H (TH)', () => '1:80')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">1:80</button>
+    <button onclick="setResult('Salmonella Typhi H (TH)', () => '1:160')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">1:160</button>
+    <button onclick="setResult('Salmonella Typhi H (TH)', () => '1:320')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">1:320</button>
+  </div>
+
+  <!-- Quick hepatitis results, shown only for the Hepatitis B & C test -->
+  <div id="hepatitisQuick" class="no-print max-w-[210mm] mx-auto mb-3 px-1 flex-wrap items-center gap-2" style="display: none">
+    <span class="text-xs font-semibold text-slate-700">Hepatitis result:</span>
+    <button onclick="setAllNegative()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">Both negative</button>
+    <button onclick="togglePositive('HBsAg (Hepatitis B)')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">Hepatitis B positive</button>
+    <button onclick="togglePositive('Anti-HCV (Hepatitis C)')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">Hepatitis C positive</button>
+  </div>
+
+  <!-- Staff choose whether the follow-up note goes on a negative malaria / dengue / typhoid report, or a positive hepatitis report -->
   <div id="repeatNoteOption" class="no-print max-w-[210mm] mx-auto mb-3 px-1" style="display: none">
     <label class="inline-flex items-center gap-2 text-xs font-semibold text-clinic-teal cursor-pointer">
       <input type="checkbox" id="repeatNote" class="w-4 h-4 cursor-pointer" style="accent-color: #0F3D5E" checked />
-      Print the "repeat the test" note if the result is negative
+      <span id="repeatNoteLabel">Print the follow-up note if the result is negative</span>
     </label>
   </div>
 
@@ -835,6 +878,30 @@
           { test: 'Dengue IgG Antibody', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true },
         ],
       },
+      typhidot: {
+        title: 'Typhoid Test (Typhidot)',
+        sample: 'Serum',
+        rows: [
+          { test: 'Typhidot IgM', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true, typhoid: true },
+          { test: 'Typhidot IgG', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true, typhoid: true },
+        ],
+      },
+      widal: {
+        title: 'Typhoid Test (Widal)',
+        sample: 'Serum',
+        rows: [
+          { test: 'Salmonella Typhi O (TO)', result: '', unit: 'Titre', range: '< 1:160', flag: '', anyPatient: true, typhoid: true },
+          { test: 'Salmonella Typhi H (TH)', result: '', unit: 'Titre', range: '< 1:160', flag: '', anyPatient: true, typhoid: true },
+        ],
+      },
+      hepatitis: {
+        title: 'Hepatitis B & C Screening',
+        sample: 'Serum',
+        rows: [
+          { test: 'HBsAg (Hepatitis B)', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true },
+          { test: 'Anti-HCV (Hepatitis C)', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true },
+        ],
+      },
       blank: {
         title: 'Diagnostic Test Report',
         sample: '',
@@ -906,6 +973,12 @@
       'Dengue NS1 Antigen': [[ALL_AGES, 'Negative']],
       'Dengue IgM Antibody': [[ALL_AGES, 'Negative']],
       'Dengue IgG Antibody': [[ALL_AGES, 'Negative']],
+      'HBsAg (Hepatitis B)': [[ALL_AGES, 'Negative']],
+      'Anti-HCV (Hepatitis C)': [[ALL_AGES, 'Negative']],
+      'Typhidot IgM': [[ALL_AGES, 'Negative']],
+      'Typhidot IgG': [[ALL_AGES, 'Negative']],
+      'Salmonella Typhi O (TO)': [[ALL_AGES, '< 1:160']],
+      'Salmonella Typhi H (TH)': [[ALL_AGES, '< 1:160']],
     };
 
     function createRowElement(data = { test: '', result: '', unit: '', range: '', flag: '' }) {
@@ -999,6 +1072,18 @@
         if (/^(negative|absent|nil)$/.test(res)) return 'Normal';
         return res === 'positive' ? 'Positive' : '';
       }
+      // Widal titres: "1:80" against "< 1:160"
+      const titreLimit = ref.match(/^<\s*1:(\d+)$/);
+      if (titreLimit) {
+        if (/^(negative|nil|non[- ]?reactive)$/.test(res)) return 'Normal';
+        const titre = res.match(/^([<>≥]?)=?\s*1\s*[:/]\s*(\d+)$/);
+        if (!titre) return '';
+        const n = Number(titre[2]);
+        const limit = Number(titreLimit[1]);
+        if (titre[1] === '<') return n <= limit ? 'Normal' : '';
+        if (titre[1]) return n >= limit ? 'High' : '';
+        return n < limit ? 'Normal' : 'High';
+      }
       const value = res === 'nil' ? [0, 0] : toSpan(res);
       if (!value) return '';
       const limit = ref.match(/^([<>])\s*([\d.,]+)$/);
@@ -1070,8 +1155,8 @@
       });
     }
 
-    // Dengue tests are independent: any mix of the three can be positive
-    function setDengueResult(name, nextResult) {
+    // Quick results. Dengue, Typhidot and hepatitis tests are independent: any mix can be positive
+    function setResult(name, nextResult) {
       [...tableBody.rows].forEach((row) => {
         const preset = presetRows.get(row);
         if (!preset || (name && preset.test !== name)) return;
@@ -1080,27 +1165,35 @@
         input.dispatchEvent(new Event('input', { bubbles: true }));
       });
     }
-    function setDengueNegative() {
-      setDengueResult(null, () => 'Negative');
+    function setAllNegative() {
+      setResult(null, () => 'Negative');
     }
-    function toggleDengue(name) {
-      setDengueResult(name, (current) => (current === 'positive' ? 'Negative' : 'Positive'));
+    function togglePositive(name) {
+      setResult(name, (current) => (current === 'positive' ? 'Negative' : 'Positive'));
     }
 
-    // Negative malaria and dengue reports can carry a repeat-test note, if staff leave the box
+    // Negative malaria, dengue and typhoid reports can carry a follow-up note, and so can
+    // positive hepatitis screening reports, if staff leave the box
     // ticked. The notes change only when the wanted note changes, so other notes, and deleting
     // it by hand, are respected.
     const MALARIA_NOTE = 'A single negative test does not exclude malaria. Repeat the test if fever continues.';
     const DENGUE_NOTE = 'An early dengue test can be negative. Repeat the test if symptoms continue.';
+    const TYPHOID_NOTE = 'A negative result does not exclude typhoid. Blood culture is advised if fever continues.';
+    const HEPATITIS_NOTE = 'This is a screening test. A positive result should be confirmed by further testing (e.g. PCR).';
     const repeatNote = document.getElementById('repeatNote');
     let activeNote = '';
     function wantedNote() {
       if (!repeatNote.checked) return '';
       const results = {};
+      const typhoid = [];
       [...tableBody.rows].forEach((row) => {
         const preset = presetRows.get(row);
-        if (preset) results[preset.test] = row.querySelectorAll('input')[1].value.trim().toLowerCase();
+        if (!preset) return;
+        const [, result, , range] = [...row.querySelectorAll('input')].map((i) => i.value);
+        results[preset.test] = result.trim().toLowerCase();
+        if (preset.typhoid) typhoid.push(calcFlag(result, range));
       });
+      if (typhoid.length) return typhoid.every((flag) => flag === 'Normal') ? TYPHOID_NOTE : '';
       if (
         results['Malarial Parasite (MP)'] === 'negative' &&
         results['Plasmodium vivax'] !== 'positive' &&
@@ -1108,6 +1201,7 @@
       ) {
         return MALARIA_NOTE;
       }
+      if (results['HBsAg (Hepatitis B)'] === 'positive' || results['Anti-HCV (Hepatitis C)'] === 'positive') return HEPATITIS_NOTE;
       const dengue = Object.keys(results).filter((test) => test.startsWith('Dengue '));
       return dengue.length && dengue.every((test) => results[test] === 'negative') ? DENGUE_NOTE : '';
     }
@@ -1121,21 +1215,26 @@
     repeatNote.addEventListener('input', syncRepeatNote);
 
     function updateFlagHint() {
-      const isMalaria = currentPreset === 'mp';
-      const isDengue = currentPreset === 'dengue';
-      document.getElementById('dengueQuick').style.display = isDengue ? 'flex' : 'none';
-      document.getElementById('repeatNoteOption').style.display = isMalaria || isDengue ? 'block' : 'none';
-      if (isDengue) {
-        document.getElementById('flagHint').textContent =
-          'Click "All negative" first, then click any test that is positive. Click it again to undo. If a test was not done, remove its row with ×.';
-      }
-      document.getElementById('malariaQuick').style.display = isMalaria ? 'flex' : 'none';
-      if (isMalaria) {
-        document.getElementById('flagHint').textContent =
-          'Click the result above to fill the report. Flags are set for every age.';
+      const toggleHint =
+        'Click "All negative" first, then click any test that is positive. Click it again to undo. If a test was not done, remove its row with ×.';
+      const quickHints = {
+        mp: ['malariaQuick', 'Click the result above to fill the report. Flags are set for every age.'],
+        dengue: ['dengueQuick', toggleHint],
+        typhidot: ['typhidotQuick', toggleHint],
+        widal: ['widalQuick', 'Click the titre for O and for H. 1:160 or more is flagged High. If a test was not done, remove its row with ×.'],
+        hepatitis: ['hepatitisQuick', toggleHint.replace('All negative', 'Both negative')],
+      };
+      Object.entries(quickHints).forEach(([key, [id]]) => {
+        document.getElementById(id).style.display = key === currentPreset ? 'flex' : 'none';
+      });
+      const quick = quickHints[currentPreset];
+      document.getElementById('repeatNoteOption').style.display = quick ? 'block' : 'none';
+      document.getElementById('repeatNoteLabel').textContent =
+        `Print the follow-up note if ${currentPreset === 'hepatitis' ? 'a result is positive' : 'the result is negative'}`;
+      if (quick) {
+        document.getElementById('flagHint').textContent = quick[1];
         return;
       }
-      if (isDengue) return;
       const p = readPatient();
       let text = 'Automatic flags are on. Check each one, and set any that stay "—" yourself.';
       if (!p.ageKnown || (!p.sex && p.months >= 144)) {
