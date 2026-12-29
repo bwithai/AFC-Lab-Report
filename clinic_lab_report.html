@@ -190,6 +190,111 @@
       background: #EBF4E8;
     }
 
+    /* Disclaimer and signatures */
+    .signoff-row {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr 1fr;
+      align-items: end;
+      gap: 22px;
+      padding-top: 8px;
+    }
+
+    .signoff-note {
+      padding-left: 10px;
+      border-left: 3px solid #5D9C49;
+      font-size: 9px;
+      line-height: 1.4;
+      color: #4b5563;
+    }
+
+    .signoff-note-urdu {
+      font-family: 'Noto Nastaliq Urdu', serif;
+      direction: rtl;
+      font-size: 10px;
+      line-height: 1.9;
+      margin-bottom: 5px;
+      color: #1f2937;
+    }
+
+    .signature {
+      padding-top: 5px;
+      margin-top: 44px;
+      border-top: 1.5px solid #0F3D5E;
+      text-align: center;
+      font-size: 9.5px;
+      line-height: 1.4;
+      color: #4b5563;
+    }
+
+    .signature strong {
+      display: block;
+      font-size: 11px;
+      color: #0F3D5E;
+    }
+
+    /* Contact bar */
+    .contact-bar {
+      display: grid;
+      grid-template-columns: auto auto auto;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 3px 16px 7px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #0F3D5E, #1B5A87);
+      color: #ffffff;
+      font-family: 'Noto Nastaliq Urdu', serif;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 2;
+      flex-shrink: 0;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .contact-icon {
+      width: 30px;
+      height: 30px;
+      padding: 7px;
+      border-radius: 50%;
+      background: #5D9C49;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .contact-phone {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .ink-saver .contact-bar {
+      background: #EBF4E8;
+      color: #0F3D5E;
+    }
+
+    @media screen and (max-width: 700px) {
+      .signoff-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .signoff-note {
+        grid-column: 1 / -1;
+      }
+
+      .contact-bar {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+
     /* Ink saver: white panel and light table header, on screen and in print */
     .ink-saver .lh-pale {
       fill: #EBF4E8;
@@ -215,6 +320,14 @@
     body.ink-saver .a4-page thead tr {
       background: #EBF4E8;
       color: #0F3D5E;
+    }
+
+    /* Notes box grows with its text, on screen and in print */
+    #clinicalNotes {
+      display: block;
+      field-sizing: content;
+      min-height: calc(2lh + 2px);
+      overflow: hidden;
     }
 
     /* 13-17 tests: tighter rows so the report stays on one page */
@@ -420,10 +533,42 @@
       <button onclick="choosePreset('urine')" data-preset="urine" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
         Urine R/E
       </button>
+      <button onclick="choosePreset('mp')" data-preset="mp" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+        MP (Malaria)
+      </button>
+      <button onclick="choosePreset('dengue')" data-preset="dengue" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+        Dengue
+      </button>
       <button onclick="choosePreset('blank')" data-preset="blank" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
         Blank Report
       </button>
     </div>
+  </div>
+
+  <!-- One-click malaria results, shown only for the MP test -->
+  <div id="malariaQuick" class="no-print max-w-[210mm] mx-auto mb-3 px-1 flex-wrap items-center gap-2" style="display: none">
+    <span class="text-xs font-semibold text-slate-700">Malaria result:</span>
+    <button onclick="setMalaria('none')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">Negative</button>
+    <button onclick="setMalaria('vivax')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">P. vivax positive</button>
+    <button onclick="setMalaria('falciparum')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">P. falciparum positive</button>
+    <button onclick="setMalaria('both')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">Both positive</button>
+  </div>
+
+  <!-- Quick dengue results, shown only for the Dengue test -->
+  <div id="dengueQuick" class="no-print max-w-[210mm] mx-auto mb-3 px-1 flex-wrap items-center gap-2" style="display: none">
+    <span class="text-xs font-semibold text-slate-700">Dengue result:</span>
+    <button onclick="setDengueNegative()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">All negative</button>
+    <button onclick="toggleDengue('Dengue NS1 Antigen')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">NS1 positive</button>
+    <button onclick="toggleDengue('Dengue IgM Antibody')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">IgM positive</button>
+    <button onclick="toggleDengue('Dengue IgG Antibody')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-clinic-teal bg-white text-clinic-teal hover:bg-clinic-teal hover:text-white transition cursor-pointer">IgG positive</button>
+  </div>
+
+  <!-- Staff choose whether the repeat-test note goes on a negative malaria / dengue report -->
+  <div id="repeatNoteOption" class="no-print max-w-[210mm] mx-auto mb-3 px-1" style="display: none">
+    <label class="inline-flex items-center gap-2 text-xs font-semibold text-clinic-teal cursor-pointer">
+      <input type="checkbox" id="repeatNote" class="w-4 h-4 cursor-pointer" style="accent-color: #0F3D5E" checked />
+      Print the "repeat the test" note if the result is negative
+    </label>
   </div>
 
   <p id="flagHint" class="no-print max-w-[210mm] mx-auto mb-3 px-1 text-xs font-medium text-slate-600" role="status"></p>
@@ -553,48 +698,39 @@
           >Results should be correlated clinically with patient history and examination findings.</textarea>
         </div>
 
-        <!-- Signatures & Urdu Disclaimer Row -->
-        <div class="grid grid-cols-12 items-end gap-4 pt-4">
-          <!-- Left: Urdu lab report disclaimer -->
-          <div class="col-span-5 pr-2 border-r border-clinic-teal/30">
-            <p class="urdu-tight text-[10px] text-gray-700 leading-[1.85]">
+        <!-- Disclaimer and signatures -->
+        <div class="signoff-row">
+          <div class="signoff-note">
+            <p class="signoff-note-urdu" lang="ur">
               یہ رپورٹ فراہم کردہ نمونے کے ٹیسٹ کے نتائج پر مبنی ہے۔ نتائج کی تشریح اور علاج کے لیے اپنے معالج سے رجوع کریں۔
             </p>
-            <p class="text-[9px] text-slate-500 mt-1 italic">
-              Note: Electronically verified lab report. Not valid for medico-legal purposes.
-            </p>
+            <p>Electronically verified lab report. Not valid for medico-legal purposes.</p>
           </div>
-
-          <!-- Center: Lab Technician Signature -->
-          <div class="col-span-3 text-center">
-            <div class="h-10"></div>
-            <div class="border-t border-gray-800 pt-1">
-              <p class="text-[10.5px] font-bold text-gray-900">Lab Technician</p>
-              <p class="text-[9.5px] text-gray-600">Pathology / Diagnostics</p>
-            </div>
+          <div class="signature">
+            <strong>Lab Technician</strong>
+            <span>Pathology / Diagnostics</span>
           </div>
-
-          <!-- Right: Authorized Signature -->
-          <div class="col-span-4 text-center">
-            <div class="h-10"></div>
-            <div class="border-t border-clinic-teal pt-1">
-              <p class="text-[10.5px] font-bold text-clinic-teal">Verified By</p>
-              <p class="text-[9.5px] text-gray-600">Aafiyat Family Clinic</p>
-            </div>
+          <div class="signature">
+            <strong>Verified By</strong>
+            <span>Aafiyat Family Clinic</span>
           </div>
         </div>
       </section>
 
-      <!-- Footer (Exact match to prescription pad) -->
-      <footer class="mt-4 pt-2 border-t-2 border-clinic-teal text-center">
-        <p class="urdu-tight text-[11px] font-semibold text-clinic-teal">
-          اوقات مشورہ: صبح 9 سے دوپہر 1 بجے تک اور شام 4 سے رات 10 بجے تک
-          <span class="mx-2 text-clinic-green">|</span>
-          رابطہ نمبر: <span dir="ltr" class="inline-block font-sans font-bold text-[11px]">0334 2157676</span>
-        </p>
-        <p class="urdu-tight text-[10.5px] text-gray-800 mt-0.5">
-          ریلوے اسٹیشن کے پیچھے پنجاب بینک گلی سے گلی نمبر 5، نزدیک وسیم پلازہ ترنول، اسلام آباد۔
-        </p>
+      <!-- Contact bar: timings, phone, address -->
+      <footer class="contact-bar" dir="rtl" lang="ur">
+        <div class="contact-item">
+          <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <p>صبح 9 سے دوپہر 1 بجے تک<br />شام 4 سے رات 10 بجے تک</p>
+        </div>
+        <div class="contact-item">
+          <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+          <p>رابطہ نمبر<br /><span class="contact-phone" dir="ltr">0334 2157676</span></p>
+        </div>
+        <div class="contact-item">
+          <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.900-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></svg>
+          <p>ریلوے اسٹیشن کے پیچھے پنجاب بینک گلی سے گلی نمبر 5،<br />نزدیک وسیم پلازہ ترنول، اسلام آباد۔</p>
+        </div>
       </footer>
     </div>
   </div>
@@ -681,6 +817,24 @@
           { test: 'Crystals / Casts', result: '', unit: '-', range: 'Absent', flag: '' },
         ],
       },
+      mp: {
+        title: 'Malarial Parasite (MP) Test',
+        sample: 'Whole Blood (EDTA)',
+        rows: [
+          { test: 'Malarial Parasite (MP)', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true },
+          { test: 'Plasmodium vivax', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true },
+          { test: 'Plasmodium falciparum', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true },
+        ],
+      },
+      dengue: {
+        title: 'Dengue Test (NS1, IgM, IgG)',
+        sample: 'Serum',
+        rows: [
+          { test: 'Dengue NS1 Antigen', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true },
+          { test: 'Dengue IgM Antibody', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true },
+          { test: 'Dengue IgG Antibody', result: '', unit: '-', range: 'Negative', flag: '', anyPatient: true },
+        ],
+      },
       blank: {
         title: 'Diagnostic Test Report',
         sample: '',
@@ -746,6 +900,12 @@
       'RBCs': [[ALL_AGES, '0 – 2']],
       'Epithelial Cells': [[ALL_AGES, 'Few']],
       'Crystals / Casts': [[ALL_AGES, 'Absent']],
+      'Malarial Parasite (MP)': [[ALL_AGES, 'Negative']],
+      'Plasmodium vivax': [[ALL_AGES, 'Negative']],
+      'Plasmodium falciparum': [[ALL_AGES, 'Negative']],
+      'Dengue NS1 Antigen': [[ALL_AGES, 'Negative']],
+      'Dengue IgM Antibody': [[ALL_AGES, 'Negative']],
+      'Dengue IgG Antibody': [[ALL_AGES, 'Negative']],
     };
 
     function createRowElement(data = { test: '', result: '', unit: '', range: '', flag: '' }) {
@@ -879,9 +1039,10 @@
       if (row.dataset.flagByHand) return;
       const [, result, , range] = [...row.querySelectorAll('input')].map((i) => i.value);
       const patient = readPatient();
-      const allowed = patient.adult
-        ? patient.sex
-        : patient.ageKnown && (row.dataset.rangeEdited || presetRows.has(row));
+      const preset = presetRows.get(row);
+      const allowed =
+        (preset && preset.anyPatient) || // same normal result for everyone, e.g. malaria
+        (patient.adult ? patient.sex : patient.ageKnown && (row.dataset.rangeEdited || preset));
       select.value = allowed ? calcFlag(result, rangeForSex(range, patient.sex)) : '';
       updateFlagStyle(select);
     }
@@ -891,7 +1052,90 @@
       updateFlagStyle(select);
     }
 
+    // Fill all three malaria rows from one click, so they can never disagree
+    function setMalaria(found) {
+      const vivax = found === 'vivax' || found === 'both';
+      const falciparum = found === 'falciparum' || found === 'both';
+      const results = {
+        'Malarial Parasite (MP)': vivax || falciparum,
+        'Plasmodium vivax': vivax,
+        'Plasmodium falciparum': falciparum,
+      };
+      [...tableBody.rows].forEach((row) => {
+        const preset = presetRows.get(row);
+        if (!preset || !(preset.test in results)) return;
+        const input = row.querySelectorAll('input')[1];
+        input.value = results[preset.test] ? 'Positive' : 'Negative';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+
+    // Dengue tests are independent: any mix of the three can be positive
+    function setDengueResult(name, nextResult) {
+      [...tableBody.rows].forEach((row) => {
+        const preset = presetRows.get(row);
+        if (!preset || (name && preset.test !== name)) return;
+        const input = row.querySelectorAll('input')[1];
+        input.value = nextResult(input.value.trim().toLowerCase());
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+    function setDengueNegative() {
+      setDengueResult(null, () => 'Negative');
+    }
+    function toggleDengue(name) {
+      setDengueResult(name, (current) => (current === 'positive' ? 'Negative' : 'Positive'));
+    }
+
+    // Negative malaria and dengue reports can carry a repeat-test note, if staff leave the box
+    // ticked. The notes change only when the wanted note changes, so other notes, and deleting
+    // it by hand, are respected.
+    const MALARIA_NOTE = 'A single negative test does not exclude malaria. Repeat the test if fever continues.';
+    const DENGUE_NOTE = 'An early dengue test can be negative. Repeat the test if symptoms continue.';
+    const repeatNote = document.getElementById('repeatNote');
+    let activeNote = '';
+    function wantedNote() {
+      if (!repeatNote.checked) return '';
+      const results = {};
+      [...tableBody.rows].forEach((row) => {
+        const preset = presetRows.get(row);
+        if (preset) results[preset.test] = row.querySelectorAll('input')[1].value.trim().toLowerCase();
+      });
+      if (
+        results['Malarial Parasite (MP)'] === 'negative' &&
+        results['Plasmodium vivax'] !== 'positive' &&
+        results['Plasmodium falciparum'] !== 'positive'
+      ) {
+        return MALARIA_NOTE;
+      }
+      const dengue = Object.keys(results).filter((test) => test.startsWith('Dengue '));
+      return dengue.length && dengue.every((test) => results[test] === 'negative') ? DENGUE_NOTE : '';
+    }
+    function syncRepeatNote() {
+      const note = wantedNote();
+      if (note === activeNote) return;
+      const others = notesBox.value.replace(activeNote, '').trim();
+      notesBox.value = [others, note].filter(Boolean).join('\n');
+      activeNote = note;
+    }
+    repeatNote.addEventListener('input', syncRepeatNote);
+
     function updateFlagHint() {
+      const isMalaria = currentPreset === 'mp';
+      const isDengue = currentPreset === 'dengue';
+      document.getElementById('dengueQuick').style.display = isDengue ? 'flex' : 'none';
+      document.getElementById('repeatNoteOption').style.display = isMalaria || isDengue ? 'block' : 'none';
+      if (isDengue) {
+        document.getElementById('flagHint').textContent =
+          'Click "All negative" first, then click any test that is positive. Click it again to undo. If a test was not done, remove its row with ×.';
+      }
+      document.getElementById('malariaQuick').style.display = isMalaria ? 'flex' : 'none';
+      if (isMalaria) {
+        document.getElementById('flagHint').textContent =
+          'Click the result above to fill the report. Flags are set for every age.';
+        return;
+      }
+      if (isDengue) return;
       const p = readPatient();
       let text = 'Automatic flags are on. Check each one, and set any that stay "—" yourself.';
       if (!p.ageKnown || (!p.sex && p.months >= 144)) {
@@ -905,9 +1149,11 @@
     }
 
     let tableEdited = false;
+    let currentPreset = 'cbc';
     tableBody.addEventListener('input', (e) => {
       tableEdited = true;
       if (e.target.tagName !== 'INPUT') return;
+      syncRepeatNote();
       const row = e.target.closest('tr');
       const column = [...row.querySelectorAll('input')].indexOf(e.target);
       if (column === 0) presetRows.delete(row); // renamed: no longer the preset test
@@ -927,7 +1173,6 @@
     updateFlagHint();
 
     // ---- Starting again ----
-    let currentPreset = 'cbc';
     const notesBox = document.getElementById('clinicalNotes');
     const defaultNotes = notesBox.value;
 
@@ -969,13 +1214,16 @@
       if (!preset) return;
 
       currentPreset = key;
+      repeatNote.checked = true; // every new report starts with the note on
       tableEdited = false;
+      updateFlagHint();
       panelTitleInput.value = preset.title;
       document.getElementById('sampleType').value = preset.sample;
       tableBody.innerHTML = '';
       preset.rows.forEach((row) => {
         applyPatientRange(tableBody.appendChild(createRowElement(row)));
       });
+      syncRepeatNote();
 
       // Update active button state
       document.querySelectorAll('.preset-btn').forEach((btn) => {
@@ -994,8 +1242,18 @@
     function cssText(value) {
       return value.replace(/[\\"]/g, '\\$&').replace(/[\r\n]+/g, ' ');
     }
+    // Grows the notes box and returns the extra height beyond its normal two lines
+    function growNotes() {
+      if (!CSS.supports('field-sizing', 'content')) {
+        notesBox.style.height = 'auto';
+        notesBox.style.height = `${notesBox.scrollHeight}px`;
+      }
+      const twoLines = 2 * parseFloat(getComputedStyle(notesBox).lineHeight) + 2;
+      return Math.max(0, notesBox.offsetHeight - twoLines);
+    }
     function fitReport() {
-      const count = tableBody.rows.length;
+      // Long notes take up room too, so count them as extra rows (about 24px each)
+      const count = tableBody.rows.length + Math.ceil((growNotes() - 1) / 24);
       const isLong = count > 17;
       document.body.classList.toggle('rows-compact', count > 12 && !isLong);
       document.body.classList.toggle('rows-long', isLong);
